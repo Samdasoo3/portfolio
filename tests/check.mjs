@@ -44,6 +44,8 @@ function setup(fetchResponse, storage = new Map()) {
     return elements.get(selector);
   };
   const fields = ['#name', '#email', '#message'].map(get);
+  get('#typed-word').textContent = '구현합니다.';
+  get('#typed-word').replaceChildren = (...children) => { get('#typed-word').children = children; };
   get('#contact-form').querySelectorAll = () => fields;
   get('#contact-form').reset = () => fields.forEach((field) => { field.value = ''; });
   const root = fakeElement('root');
@@ -56,7 +58,8 @@ function setup(fetchResponse, storage = new Map()) {
     scrollTo: ({ top }) => { window.scrollY = top; scrollListeners.scroll?.(); }
   };
   const context = createContext({
-    document: { documentElement: root, querySelector: get, querySelectorAll: () => [], addEventListener() {} },
+    FormData, AbortSignal,
+    document: { createElement: fakeElement, documentElement: root, querySelector: get, querySelectorAll: () => [], addEventListener() {} },
     window,
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     fetch: fetchResponse,
@@ -146,9 +149,29 @@ assert.match(browser.get('#email-error').textContent, /형식/);
 browser.get('#email').value = 'test@example.com';
 browser.get('#email').emit('input');
 assert.equal(browser.get('#email-error').textContent, '');
-form.emit('submit', { preventDefault() {} });
+const submit = () => form.emit('submit', { preventDefault() {} });
+await submit();
+assert.match(browser.get('#form-success').textContent, /준비 중/);
+assert.equal(browser.get('#name').value, '테스트');
+form.dataset.endpoint = 'https://example.invalid/test';
+const pending = submit();
+assert.equal(browser.get('#send-button').disabled, true);
+const firstRequest = resolveFetch;
+await submit();
+assert.equal(resolveFetch, firstRequest);
+resolveFetch(response({}, 429));
+await pending;
+assert.match(browser.get('#form-success').textContent, /잠시 후/);
+assert.equal(browser.get('#send-button').disabled, false);
+assert.equal(browser.get('#message').value, '안녕하세요');
+const retry = submit();
+resolveFetch(response({ ok: true }));
+await retry;
+assert.match(browser.get('#form-success').textContent, /접수/);
 assert.equal(browser.get('#form-success').hidden, false);
 assert.equal(browser.get('#name').value, '');
 console.log('PASS: required fields, invalid email, input and successful submit');
 
+assert.equal(browser.get('#typed-word').children.map(span => span.textContent).join(''), '구현합니다.');
+console.log('PASS: typing characters, missing endpoint, duplicate submit, 429 and retry');
 console.log('All logic checks passed. Browser layout and live API require separate verification.');
