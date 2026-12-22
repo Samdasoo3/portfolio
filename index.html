@@ -32,7 +32,7 @@
     <section class="hero container" id="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">WRITER &amp; DEVELOPER IN TRAINING</p>
-        <h1 id="hero-title">이야기를 쓰고,<br>가능성을 <em>구현합니다.</em></h1>
+        <h1 id="hero-title">이야기를 쓰고,<br>가능성을 <em id="typed-word">구현합니다.</em></h1>
         <p class="hero-description">안녕하세요, 삼다수입니다. 글에서 시작한 상상을 코드로 옮기며 하나씩 새로운 경험을 만들고 있습니다.</p>
         <div class="hero-actions">
           <a class="button primary" href="#projects">프로젝트 보기 <span aria-hidden="true">↗</span></a>
@@ -93,8 +93,8 @@
 
     <section class="section container" id="contact" aria-labelledby="contact-title">
       <div class="contact-layout reveal">
-        <div class="contact-copy"><p class="eyebrow">CONTACT</p><h2 id="contact-title">함께 이야기해요.</h2><p>프로젝트에 대한 의견이나 협업 제안이 있다면 아래 양식을 이용해 주세요.</p><p class="form-note">이 양식은 유효성 검사를 학습하기 위한 데모로, 실제 이메일은 전송되지 않습니다.</p></div>
-        <form id="contact-form" class="contact-form" novalidate>
+        <div class="contact-copy"><p class="eyebrow">CONTACT</p><h2 id="contact-title">함께 이야기해요.</h2><p>프로젝트에 대한 의견이나 협업 제안이 있다면 아래 양식을 이용해 주세요.</p><p class="form-note">이름, 이메일, 메시지는 Formspree를 통해 전달됩니다. 민감한 정보는 적지 마세요.</p></div>
+        <form id="contact-form" method="post" data-endpoint="https://formspree.io/f/xeakrbwo" class="contact-form" novalidate>
           <div class="form-field">
             <label for="name">이름 <span aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" autocomplete="name" placeholder="이름을 입력하세요" required aria-describedby="name-error">
@@ -110,8 +110,8 @@
             <textarea id="message" name="message" rows="5" placeholder="전하고 싶은 내용을 입력하세요" required aria-describedby="message-error"></textarea>
             <p class="field-error" id="message-error" aria-live="polite"></p>
           </div>
-          <button type="submit" class="button primary">메시지 보내기 <span aria-hidden="true">↗</span></button>
-          <p id="form-success" class="form-success" role="status" hidden>입력 검증을 완료했습니다. 실제 메시지는 전송되지 않았습니다.</p>
+          <button id="send-button" type="submit" class="button primary">메시지 보내기 <span aria-hidden="true">↗</span></button>
+          <p id="form-success" class="form-success" role="status" hidden></p>
         </form>
       </div>
     </section>
