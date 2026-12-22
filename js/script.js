@@ -21,6 +21,17 @@ const contactForm = document.querySelector('#contact-form');
 const formSuccess = document.querySelector('#form-success');
 const fields = Array.from(contactForm.querySelectorAll('input, textarea'));
 
+// 한글 다섯 글자를 차례로 드러내고 마침표를 붙인다.
+const typedWord = document.querySelector('#typed-word');
+if (typedWord && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const letters = Array.from(typedWord.textContent, (character) => {
+    const span = document.createElement('span');
+    span.textContent = character;
+    return span;
+  });
+  typedWord.replaceChildren(...letters);
+}
+
 /* 상태 1: 테마. 이벤트 → theme 변경 → renderTheme() */
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 let savedTheme = null;
@@ -243,7 +254,8 @@ loadProjects();
 /* 상태 3: 폼 유효성. 입력 이벤트 → 오류 상태 변경 → renderField() */
 const formState = {
   errors: { name: '', email: '', message: '' },
-  submitted: false
+  submitted: false,
+  sending: false
 };
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -278,8 +290,16 @@ fields.forEach((field) => {
   });
 });
 
-contactForm.addEventListener('submit', (event) => {
-  event.preventDefault(); // 서버 전송 및 새로고침 방지
+const sendButton = document.querySelector('#send-button');
+const showStatus = (message, error = false) => {
+  formSuccess.textContent = message;
+  formSuccess.classList.toggle('error', error);
+  formSuccess.hidden = false;
+};
+
+contactForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (formState.sending) return;
   formState.submitted = true;
   formSuccess.hidden = true;
 
@@ -289,12 +309,45 @@ contactForm.addEventListener('submit', (event) => {
     return valid;
   });
 
-  if (results.every(Boolean)) {
-    formSuccess.hidden = false;
+  if (!results.every(Boolean)) {
+    fields[results.indexOf(false)].focus();
+    return;
+  }
+
+  const { endpoint } = contactForm.dataset;
+  if (!endpoint) {
+    showStatus('문의 양식을 준비 중입니다. 메시지는 전송되지 않았습니다.', true);
+    return;
+  }
+
+  formState.sending = true;
+  sendButton.disabled = true;
+  fields.forEach(field => { field.readOnly = true; });
+  showStatus('메시지를 보내고 있습니다…');
+  try {
+    const data = new FormData();
+    fields.forEach(field => data.append(field.name, field.value.trim()));
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: data,
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      showStatus(response.status === 429
+        ? '요청이 많습니다. 잠시 후 다시 시도해 주세요.'
+        : '전송에 실패했습니다. 입력 내용을 확인하고 다시 시도해 주세요.', true);
+      return;
+    }
     contactForm.reset();
     formState.submitted = false;
-  } else {
-    fields[results.indexOf(false)].focus();
+    showStatus('메시지가 접수되었습니다. 감사합니다!');
+  } catch {
+    showStatus('전송 결과를 확인하지 못했습니다. 네트워크 연결을 확인해 주세요.', true);
+  } finally {
+    formState.sending = false;
+    sendButton.disabled = false;
+    fields.forEach(field => { field.readOnly = false; });
   }
 });
 
