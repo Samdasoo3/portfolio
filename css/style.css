@@ -195,3 +195,14 @@ h3 { font-size: 1.1rem; line-height: 1.4; letter-spacing: -.025em; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .reveal.pending { opacity: 1; transform: none; }
 }
+
+/* Keep Korean headings together on narrow screens. */
+.hero h1, .note-title { word-break: keep-all; }
+@media (max-width: 370px) {
+  .hero h1 { font-size: 9vw; }
+  .note-title { font-size: 6vw; }
+}
+@media (min-width: 768px) {
+  .hero h1 { font-size: min(5.3vw, 4.15rem); }
+  .note-title { font-size: min(2.35vw, 2rem); }
+}
