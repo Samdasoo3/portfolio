@@ -1,0 +1,43 @@
+name: Portfolio screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/screenshots.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check logic and prepare Korean fonts
+        run: |
+          node tests/check.mjs
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Capture the live site in Chrome
+        run: |
+          url="https://samdasoo3.github.io/portfolio/"
+          curl -fsSL --retry 4 --retry-all-errors "$url" | grep 'id="hero-title"'
+          mkdir -p screenshots
+          capture() {
+            name="$1"
+            size="$2"
+            shift 2
+            google-chrome --headless --hide-scrollbars --disable-gpu --user-data-dir="$RUNNER_TEMP/$name" --window-size="$size" --virtual-time-budget=6000 --screenshot="$PWD/screenshots/$name.png" "$@" "$url"
+            test -s "screenshots/$name.png"
+          }
+          capture desktop 1440,900
+          capture mobile 390,844
+          capture dark 1440,900 --force-dark-mode
+      - name: Save screenshots with the project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/{desktop,mobile,dark}.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Update portfolio screenshots"
+          git pull --rebase origin main
+          git push origin HEAD:main
