@@ -116,3 +116,13 @@ node tests/check.mjs
 - 최근 업데이트 순으로 최대 100개를 표시합니다.
 - GitHub API가 반환한 문자를 HTML에 직접 삽입하기 전 이스케이프 처리합니다.
 
+## 화면 미리보기
+
+### 데스크톱
+![데스크톱 첫 화면](screenshots/desktop.png)
+
+### 모바일
+<img src="screenshots/mobile.png" alt="모바일 화면과 햄버거 메뉴 버튼" width="390">
+
+### 다크 모드
+![다크 모드 첫 화면](screenshots/dark.png)
